@@ -2,13 +2,13 @@
 
 A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can be created using advanced AI technology. The brand positions itself as a modern, tech-forward solution that democratizes software development, making it accessible to individuals who have ideas but may lack traditional development resources. The core value proposition is leveraging advanced AI to bring any digital vision to life quickly and efficiently.
 
-Source: https://-962fc0d1.zappy5.app
+Source: https://example.com
 
 ---
 
 ## latest ai developments — היי איי!
 
-URL: https://-962fc0d1.zappy5.app
+URL: https://example.com
 Description: A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can
 
 latest ai developments — היי איי!
@@ -874,7 +874,7 @@ AI פעיל
 
 ## מדיניות פרטיות
 
-URL: https://-962fc0d1.zappy5.app/privacy
+URL: https://example.com/privacy
 Description: מדיניות הפרטיות שלנו - כיצד אנו אוספים, משתמשים ומגנים על המידע שלכם
 
 מדיניות פרטיות
@@ -1074,7 +1074,7 @@ Description: מדיניות הפרטיות שלנו - כיצד אנו אוספי
 
 ## הצהרת נגישות
 
-URL: https://-962fc0d1.zappy5.app/accessibility
+URL: https://example.com/accessibility
 Description: הצהרת הנגישות שלנו - מחויבותנו לנגישות דיגיטלית
 
 הצהרת נגישות
@@ -1283,7 +1283,7 @@ Description: הצהרת הנגישות שלנו - מחויבותנו לנגיש�
 
 ## תנאי שימוש
 
-URL: https://-962fc0d1.zappy5.app/terms
+URL: https://example.com/terms
 Description: תנאי השימוש באתר - הזכויות והחובות של המשתמשים
 
 תנאי שימוש
