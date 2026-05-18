@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>latest ai developments — היי איי!</title>
+    <meta name="description" content="A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can">
+    <meta name="keywords" content="latest ai developments, sustainable development goals ai, most recent ai developments, היי איי!, בניית אתרים">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Zappy Analytics -->
+<script>
+(function() {
+  'use strict';
+  
+  // Configuration
+  var config = {
+    websiteId: '962fc0d1-86e9-483a-a132-c4a8e470e2ec',
+    apiUrl: 'https://api.zappy5.com/api/analytics/track',
+    sessionDuration: 30 * 60 * 1000, // 30 minutes
+    visitorDuration: 30 * 24 * 60 * 60 * 1000, // 30 days
+    trackPageViews: true,
+    trackClicks: true,
+    trackFormSubmissions: true
+  };
+  
+  // Generate or retrieve persistent visitor ID (30 days)
+  function getVisitorId() {
+    var visitorKey = 'zappy_visitor_' + config.websiteId;
+    var visitor = null;
+    
+    try {
+      visitor = localStorage.getItem(visitorKey);
+      if (visitor) {
+        var visitorData = JSON.parse(visitor);
+        var now = Date.now();
+        
+        // Check if visitor ID is still valid (30 days)
+        if (now - visitorData.created < config.visitorDuration) {
+          // Update last seen timestamp
+          visitorData.lastSeen = now;
+          localStorage.setItem(visitorKey, JSON.stringify(visitorData));
+          return visitorData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: LocalStorage not available');
+    }
+    
+    // Generate new visitor ID
+    var newVisitorId = 'zv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      localStorage.setItem(visitorKey, JSON.stringify({
+        id: newVisitorId,
+        created: Date.now(),
+        lastSeen: Date.now()
+      }));
+    } catch (e) {
+      // Continue without local storage
+    }
+    
+    return newVisitorId;
+  }
+  
+  // Generate or retrieve session ID (30 minutes)
+  function getSessionId() {
+    var sessionKey = 'zappy_session_' + config.websiteId;
+    var session = null;
+    
+    try {
+      session = sessionStorage.getItem(sessionKey);
+      if (session) {
+        var sessionData = JSON.parse(session);
+        var now = Date.now();
+        
+        // Check if session is still valid
+        if (now - sessionData.timestamp < config.sessionDuration) {
+          // Update timestamp
+          sessionData.timestamp = now;
+          sessionStorage.setItem(sessionKey, JSON.stringify(sessionData));
+          return sessionData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: SessionStorage not available');
+    }
+    
+    // Generate new session ID
+    var newSessionId = 'zs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      sessionStorage.setItem(sessionKey, JSON.stringify({
+        id: newSessionId,
+        timestamp: Date.now()
+      }));
+    } catch (e) {
+      // Continue without session storage
+    }
+    
+    return newSessionId;
+  }
+  
+  var visitorId = getVisitorId();
+  var sessionId = getSessionId();
+  
+  // Track an event
+  function trackEvent(eventType, data) {
+    data = data || {};
+    
+    var eventData = {
+      website_id: config.websiteId,
+      event_type: eventType,
+      page_path: window.location.pathname,
+      referrer: document.referrer || 'direct',
+      visitor_id: visitorId,
+      session_id: sessionId,
+      metadata: data
+    };
+    
+    // Use sendBeacon if available (better for page unload events)
+    if (navigator.sendBeacon) {
+      var blob = new Blob([JSON.stringify(eventData)], { type: 'application/json' });
+      navigator.sendBeacon(config.apiUrl, blob);
+    } else {
+      // Fallback to fetch
+      fetch(config.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(eventData),
+        keepalive: true
+      }).catch(function(error) {
+        console.warn('Zappy Analytics: Failed to track event', error);
+      });
+    }
+  }
+  
+  // Track page view
+  if (config.trackPageViews) {
+    trackEvent('pageview', {
+      title: document.title,
+      url: window.location.href
+    });
+  }
+  
+  // Track clicks on important elements
+  if (config.trackClicks) {
+    document.addEventListener('click', function(e) {
+      var target = e.target;
+      
+      // Track button clicks (counted as actions)
+      if (target.tagName === 'BUTTON' || target.closest('button')) {
+        var button = target.tagName === 'BUTTON' ? target : target.closest('button');
+        trackEvent('click', {
+          element: 'button',
+          text: button.textContent.trim().substring(0, 100),
+          id: button.id || null,
+          class: button.className || null
+        });
+      }
+      
+      // Track link clicks (navigation - not counted as actions)
+      else if (target.tagName === 'A' || target.closest('a')) {
+        var link = target.tagName === 'A' ? target : target.closest('a');
+        trackEvent('navigation', {
+          element: 'link',
+          text: link.textContent.trim().substring(0, 100),
+          href: link.href,
+          external: link.hostname !== window.location.hostname
+        });
+      }
+    }, true);
+  }
+  
+  // Track form submissions
+  if (config.trackFormSubmissions) {
+    document.addEventListener('submit', function(e) {
+      var form = e.target;
+      
+      trackEvent('form_submit', {
+        form_id: form.id || null,
+        form_name: form.name || null,
+        form_action: form.action || null,
+        form_method: form.method || 'GET'
+      });
+    }, true);
+  }
+  
+  // Track time on page (send on page unload)
+  var pageLoadTime = Date.now();
+  
+  window.addEventListener('beforeunload', function() {
+    var timeOnPage = Math.floor((Date.now() - pageLoadTime) / 1000); // in seconds
+    
+    trackEvent('page_unload', {
+      time_on_page: timeOnPage,
+      page_path: window.location.pathname
+    });
+  });
+  
+  // Expose tracking function globally for custom events
+  window.zappyAnalytics = {
+    track: trackEvent,
+    getVisitorId: function() { return visitorId; },
+    getSessionId: function() { return sessionId; }
+  };
+  
+})();
+</script>
+<!-- End Zappy Analytics -->
+    <meta property="og:title" content="latest ai developments — היי איי!">
+    <meta property="og:description" content="A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="latest ai developments — היי איי!">
+    <meta name="twitter:description" content="A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can">
+    <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  
+  
+  
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .skip-link { position: absolute; top: 0; left: 0; transform: translateY(-200%); padding: 12px 18px; background: var(--bg-dark, #1a1a1a); color: var(--text-light, #fff); font-weight: 600; border-radius: 0 0 8px 0; z-index: 10000; }
+    .skip-link:focus { transform: none; outline: 2px solid var(--ring, #fff); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 3px; }
+  </style>
+
+
+  
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Cookie Consent -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.css">
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.umd.js"></script>
+    <!-- Mickidum Accessibility Toolbar -->
+    <script src="https://cdn.jsdelivr.net/gh/mickidum/acc_toolbar/acctoolbar/acctoolbar.min.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style id="zappy-dropdown-submenu-styles">
+      /* ========== DESKTOP DROPDOWN SUBMENU STYLES ========== */
+      /* Base styles for dropdown submenus - parent must be positioned */
+      .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { position: relative; }
+      /* Submenu base - hidden by default */
+      .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { display: block !important; position: absolute !important; top: 100%; left: 0; min-width: 220px; background: white; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); padding: 8px 0; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s ease; z-index: 1000; list-style: none; pointer-events: none; }
+      /* CRITICAL: Desktop hover styles to show dropdown */
+      .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Submenu item styling */
+      .sub-menu li { list-style: none; margin: 0; padding: 0; }
+      .sub-menu a { display: block !important; padding: 10px 16px !important; color: var(--text-dark, #333) !important; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 0.2s; }
+      .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+      [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 10px !important; padding-right: 28px !important; }
+      .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+      .sub-menu a:hover { background-color: #f5f5f5; }
+      /* RTL (Hebrew/Arabic) dropdown positioning */
+      [dir="rtl"] .nav-menu .sub-menu, [dir="rtl"] nav .sub-menu, [dir="rtl"] .navbar .sub-menu, html[lang="he"] .nav-menu .sub-menu, html[lang="he"] nav .sub-menu, html[lang="he"] .navbar .sub-menu, html[lang="ar"] .nav-menu .sub-menu, html[lang="ar"] nav .sub-menu, html[lang="ar"] .navbar .sub-menu { left: auto !important; right: 0 !important; }
+      /* Hide empty dropdown menus (exclude catalog sub-menus that use <a> children instead of <li>) */
+      .sub-menu:empty, .sub-menu:not(:has(li:not(.zappy-hidden-menu-item))):not(:has(> a)), .sub-menu:not(:has(li)):not(:has(> a)) { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      /* Desktop: show submenu on Menu Group hover */
+      li:has(.menu-group-title):hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Menu Group title styling */
+      .nav-menu > li > .menu-group-title, #navMenu > li > .menu-group-title { display: inline-block; padding: 0.5rem 1rem; cursor: default; user-select: none; }
+      
+      /* ========== MOBILE SUBMENU STYLES ========== */
+      @media (max-width: 768px) {
+        .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { position: static !important; transform: none !important; box-shadow: none !important; background: transparent !important; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height 0.3s ease, opacity 0.3s ease; padding: 0 !important; border-radius: 0 !important; }
+        .navbar .sub-menu.mobile-expanded, .nav-menu .sub-menu.mobile-expanded, #navMenu .sub-menu.mobile-expanded { max-height: none !important; overflow-y: visible !important; opacity: 1 !important; visibility: visible !important; padding: 8px 0 8px 16px !important; }
+        [dir="rtl"] .sub-menu.mobile-expanded, html[lang="he"] .sub-menu.mobile-expanded { padding: 8px 16px 8px 0 !important; }
+        /* Disable hover behavior on mobile */
+        .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 0; visibility: hidden; pointer-events: none; }
+        .nav-menu li > .sub-menu.mobile-expanded, nav li > .sub-menu.mobile-expanded, .navbar li > .sub-menu.mobile-expanded, #navMenu li > .sub-menu.mobile-expanded { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+        .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; position: relative !important; min-height: 44px !important; }
+        .nav-menu li:has(.sub-menu) > a, nav li:has(.sub-menu) > a, .navbar li:has(.sub-menu) > a, #navMenu li:has(.sub-menu) > a { flex: 1 !important; min-width: 0 !important; }
+        .nav-menu li:has(.sub-menu) > .menu-group-title, nav li:has(.sub-menu) > .menu-group-title, .navbar li:has(.sub-menu) > .menu-group-title, #navMenu li:has(.sub-menu) > .menu-group-title { flex: 1 !important; min-width: 0 !important; padding: 0 !important; line-height: inherit !important; }
+        .nav-menu li:has(.sub-menu) > .sub-menu, nav li:has(.sub-menu) > .sub-menu, .navbar li:has(.sub-menu) > .sub-menu, #navMenu li:has(.sub-menu) > .sub-menu { flex-basis: 100% !important; width: 100% !important; }
+        .nav-menu li:has(.sub-menu) > a [class*="chevron"], .nav-menu li:has(.sub-menu) > a [class*="arrow"], .nav-menu li:has(.sub-menu) > a .fa-chevron-down, .nav-menu li:has(.sub-menu) > a .fa-angle-down, nav li:has(.sub-menu) > a [class*="chevron"], nav li:has(.sub-menu) > a [class*="arrow"], #navMenu li:has(.sub-menu) > a [class*="chevron"], #navMenu li:has(.sub-menu) > a [class*="arrow"] { display: none !important; visibility: hidden !important; }
+        .mobile-submenu-toggle { display: flex !important; align-items: center !important; justify-content: center !important; width: 44px !important; height: auto !important; background: transparent !important; border: none !important; cursor: pointer !important; color: var(--text-light) !important; position: static !important; flex-shrink: 0 !important; align-self: stretch !important; z-index: 2 !important; padding: 0 !important; margin: 0 !important; }
+        .mobile-submenu-toggle::after { content: '' !important; width: 0 !important; height: 0 !important; border-left: 6px solid transparent !important; border-right: 6px solid transparent !important; border-top: 7px solid currentColor !important; transition: transform 0.3s ease !important; }
+        .mobile-submenu-toggle.expanded::after { transform: rotate(180deg) !important; }
+        .sub-menu a { padding: 10px 0 !important; display: block !important; color: var(--text-light) !important; white-space: normal !important; }
+        .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+        [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 0 !important; padding-right: 28px !important; }
+        .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+        .nav-menu.active, #navMenu.active { max-width: 100vw !important; overflow-x: hidden !important; box-sizing: border-box !important; }
+        .navbar .sub-menu li a, nav.navbar .sub-menu li a, .zappy-products-dropdown .sub-menu a { color: var(--text-light) !important; }
+      }
+      @media (min-width: 769px) { .mobile-submenu-toggle { display: none !important; } }
+    </style>
+
+    <style id="zappy-widget-visibility">
+      html[dir="rtl"] .whatsapp-float { right: 20px !important; left: auto !important; }
+      html[dir="ltr"] .whatsapp-float, html:not([dir]) .whatsapp-float { left: 20px !important; right: auto !important; }
+      html[dir="rtl"] #mic-access-tool-general-button, html[dir="rtl"] .mic-access-tool-general-button,
+      html[dir="rtl"] #mic-init-access-tool .mic-access-tool-general-button,
+      html[dir="rtl"] #mic-init-access-tool #mic-access-tool-general-button,
+      html[dir="rtl"] ._access-icon { left: 20px !important; right: auto !important; }
+      html[dir="ltr"] #mic-access-tool-general-button, html[dir="ltr"] .mic-access-tool-general-button,
+      html[dir="ltr"] #mic-init-access-tool .mic-access-tool-general-button,
+      html[dir="ltr"] #mic-init-access-tool #mic-access-tool-general-button,
+      html[dir="ltr"] ._access-icon,
+      html:not([dir]) #mic-access-tool-general-button, html:not([dir]) .mic-access-tool-general-button,
+      html:not([dir]) #mic-init-access-tool .mic-access-tool-general-button,
+      html:not([dir]) #mic-init-access-tool #mic-access-tool-general-button,
+      html:not([dir]) ._access-icon { right: 20px !important; left: auto !important; }
+      @media (max-width: 768px) { .whatsapp-float { display: flex !important; } }
+      @media (min-width: 769px) { .whatsapp-float { display: flex !important; } }
+      @media (max-width: 768px) {
+        #mic-access-tool-general-button, .mic-access-tool-general-button,
+        #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+        ._access-icon { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+        #mic-access-tool-box.opened-mic-access-tool, .mic-access-tool-box.opened-mic-access-tool,
+        #mic-init-access-tool #mic-access-tool-box.opened-mic-access-tool {
+          visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+        }
+      }
+      @media (min-width: 769px) {
+        #mic-access-tool-general-button, .mic-access-tool-general-button,
+        #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+        ._access-icon { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+        #mic-access-tool-box.opened-mic-access-tool, .mic-access-tool-box.opened-mic-access-tool,
+        #mic-init-access-tool #mic-access-tool-box.opened-mic-access-tool {
+          visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+        }
+      }
+    </style>
+</head>
+<body>
+<a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+  <nav class="navbar" dir="rtl">
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+    <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <svg class="close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display: none;">
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <button class="phone-header-btn" data-phone="[business_phone]" aria-label="Call">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+    </svg>
+  </button>
+
+  <div class="nav-container">
+    <div class="nav-right-group"><div class="nav-brand">
+      <a href="/" class="logo-link"><img class="logo" src="/assets/site-----image-1.webp" alt="היי איי!"></a>
+    </div><ul class="nav-menu" id="navMenu"><li><a href="#services">שירותים</a></li><li><a href="#process">תהליך</a></li><li><a href="#benefits">יתרונות</a></li><li><a href="#testimonials">המלצות</a></li><li><a href="#stats">נתונים</a></li></ul></div>
+
+    
+
+    <div class="nav-cta-container">
+      <a href="#contact" class="nav-cta-btn">צור קשר</a>
+    </div>
+  </div>
+</nav>
+<script>
+
+// Navbar Mobile Menu Toggle and Contrast Fix
+(function() {
+  // Use 'load' event instead of 'DOMContentLoaded' to ensure we run AFTER all other scripts
+  window.addEventListener('load', function() {
+    
+    // FIX MOBILE BUTTON CONTRAST
+    // Detect navbar background color and apply contrasting color to mobile buttons
+    const navbar = document.querySelector('.navbar, nav, header');
+    if (!navbar) {
+      console.log('[Navbar] Navbar element not found');
+      return;
+    }
+    
+    // DECLARE VARIABLES EARLY to avoid Temporal Dead Zone errors
+    // These are used in multiple places below
+    let mobileToggle = document.getElementById('mobileToggle') ||
+                       document.querySelector('.mobile-toggle') ||
+                       document.querySelector('.hamburger') ||
+                       document.querySelector('.hamburger-menu') ||
+                       document.querySelector('.menu-toggle') ||
+                       document.querySelector('.burger-menu') ||
+                       document.querySelector('[aria-label="Menu"]') ||
+                       document.querySelector('[aria-label="תפריט"]');
+    
+    const phoneBtn = document.querySelector('.phone-header-btn');
+    
+    const computedStyle = window.getComputedStyle(navbar);
+    let bgColor = computedStyle.backgroundColor;
+    
+    console.log('[Navbar] Initial navbar background:', bgColor);
+    
+    // Check if background is transparent or rgba with 0 alpha
+    const isTransparent = bgColor === 'transparent' || 
+                         bgColor === 'rgba(0, 0, 0, 0)' ||
+                         (bgColor.startsWith('rgba') && bgColor.includes(', 0)'));
+    
+    if (isTransparent) {
+      // Check for background-image or gradient
+      const bgImage = computedStyle.backgroundImage;
+      if (bgImage && bgImage !== 'none') {
+        console.log('[Navbar] Navbar has background image/gradient, using dark text');
+        bgColor = 'rgb(240, 240, 240)'; // Assume light background
+      } else {
+        // Transparent navbar - check body background
+        const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+        console.log('[Navbar] Navbar transparent, using body background:', bodyBg);
+        bgColor = bodyBg;
+      }
+    }
+    
+    // Calculate luminance to determine if background is light or dark
+    const rgb = bgColor.match(/\d+/g);
+    if (rgb && rgb.length >= 3) {
+      const r = parseInt(rgb[0]);
+      const g = parseInt(rgb[1]);
+      const b = parseInt(rgb[2]);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      
+      // Mobile button colors are set by Claude's AI-generated CSS (same as .nav-menu a)
+      // No dynamic color overrides needed - colors come from the generated navbar CSS
+      console.log('[Navbar] Mobile button colors preserved from Claude CSS (luminance:', luminance.toFixed(2) + ')');
+      
+      // FIX ICON SIZES - Ensure SVGs are properly sized and visible
+      // INJECT CRITICAL CSS TO OVERRIDE ANY CONFLICTING RULES
+      const criticalCSS = document.createElement('style');
+      criticalCSS.id = 'zappy-mobile-nav-fix';
+      const htmlLang = document.documentElement.lang || 'en';
+      const htmlDir = document.documentElement.dir || 'ltr';
+      // Check both dir attribute AND lang for RTL detection
+      // dir="rtl" is the most reliable indicator
+      const isRTL = htmlDir === 'rtl' || htmlLang === 'he' || htmlLang === 'ar';
+      
+      criticalCSS.textContent = `
+        /* Hide mobile buttons on desktop, show only on mobile */
+        @media (min-width: 769px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            display: none !important;
+          }
+        }
+        
+        /* Show and position mobile buttons correctly on mobile */
+        @media (max-width: 768px) {
+          .navbar,
+          nav.navbar {
+            min-height: 70px !important;
+          }
+
+          .mobile-toggle,
+          .phone-header-btn {
+            position: absolute !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            margin-top: auto !important;
+            margin-bottom: auto !important;
+            transform: none !important;
+            z-index: 1001 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            cursor: pointer !important;
+            padding: 6px !important;
+            background: none !important;
+            color: var(--nav-text, var(--text-light)) !important;
+            touch-action: manipulation !important;
+            -webkit-tap-highlight-color: transparent !important;
+          }
+
+          html[data-zappy-site-type="ecommerce"] .phone-header-btn,
+          body[data-zappy-site-type="ecommerce"] .phone-header-btn,
+          html[data-zappy-site-type="ecommerce"] header .phone-header-btn,
+          html[data-zappy-site-type="ecommerce"] nav .phone-header-btn {
+            display: none !important;
+            visibility: hidden !important;
+            width: 0 !important;
+            height: 0 !important;
+            min-width: 0 !important;
+            overflow: hidden !important;
+          }
+          
+          /* LTR positioning (default): hamburger LEFT, phone RIGHT */
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .mobile-toggle,
+          html[dir="ltr"] .mobile-toggle {
+            left: 12px !important;
+            right: auto !important;
+          }
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .phone-header-btn,
+          html[dir="ltr"] .phone-header-btn {
+            right: 12px !important;
+            left: auto !important;
+          }
+          
+          /* RTL positioning: hamburger RIGHT, phone LEFT */
+          html[dir="rtl"] .mobile-toggle,
+          html[lang="he"] .mobile-toggle,
+          html[lang="ar"] .mobile-toggle {
+            right: 12px !important;
+            left: auto !important;
+          }
+          html[dir="rtl"] .phone-header-btn,
+          html[lang="he"] .phone-header-btn,
+          html[lang="ar"] .phone-header-btn {
+            left: 12px !important;
+            right: auto !important;
+          }
+          
+          /* CRITICAL: Ensure nav-container has min-height on mobile */
+          /* All children are positioned absolutely/fixed on mobile, so height:auto collapses to 0 */
+          .nav-container {
+            min-height: 70px !important;
+            position: relative !important;
+          }
+          
+          /* Ensure SVG icons are properly sized and inherit color */
+          .mobile-toggle svg,
+          .phone-header-btn svg {
+            width: 24px !important;
+            height: 24px !important;
+            /* Don't force display - let JavaScript control hamburger/close toggle */
+          }
+          
+          /* Reset nav-cta-container on mobile - remove desktop box-shadow/padding */
+          /* that creates a visible ghost box when CTA button is hidden */
+          .nav-cta-container {
+            box-shadow: none !important;
+            padding: 0 !important;
+          }
+          
+          /* Hide nav-cta-container entirely on mobile when there's no lang-switcher */
+          /* (only the CTA button is inside, and it's hidden on mobile) */
+          .nav-cta-container:not(:has(.lang-switcher)) {
+            display: none !important;
+          }
+          
+          /* CRITICAL: Prevent hero image fade gradient from bleeding over headline text */
+          /* The .image-fade-gradient has bottom: -30px (extends below parent) */
+          /* On mobile stacked layout, this overlaps the h1 text below the image */
+          .hero-image-column {
+            overflow: hidden !important;
+          }
+          .image-fade-gradient {
+            bottom: 0 !important;
+          }
+          
+          /* Hide desktop language switcher on mobile - hamburger menu handles it */
+          /* High specificity to override stored CSS */
+          .lang-switcher,
+          .nav-cta-container .lang-switcher,
+          .nav-container .lang-switcher,
+          .navbar .lang-switcher,
+          .navbar .nav-cta-container .lang-switcher {
+            display: none !important;
+          }
+        }
+      `;
+      
+      // Remove existing fix if present and inject new one
+      const existing = document.getElementById('zappy-mobile-nav-fix');
+      if (existing) existing.remove();
+      document.head.appendChild(criticalCSS);
+      
+      console.log('[Navbar] Critical CSS injected for mobile nav positioning');
+      
+      // ONLY apply inline positioning styles on mobile viewport
+      // On desktop, the CSS handles hiding these buttons with display: none
+      // Inline styles were breaking desktop layout by overriding CSS
+      const isMobileViewport = window.innerWidth <= 768;
+      
+      if (mobileToggle) {
+        // Icon sizing applies to all viewports for consistency
+        const hamburgerIcon = mobileToggle.querySelector('.hamburger-icon');
+        const closeIcon = mobileToggle.querySelector('.close-icon');
+        
+        if (hamburgerIcon) {
+          hamburgerIcon.style.setProperty('width', '24px', 'important');
+          hamburgerIcon.style.setProperty('height', '24px', 'important');
+          hamburgerIcon.style.setProperty('display', 'block', 'important'); // Show hamburger by default
+        }
+        if (closeIcon) {
+          closeIcon.style.setProperty('width', '24px', 'important');
+          closeIcon.style.setProperty('height', '24px', 'important');
+          closeIcon.style.setProperty('display', 'none', 'important'); // Hide close icon by default
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          mobileToggle.style.setProperty('position', 'absolute', 'important');
+          mobileToggle.style.setProperty('top', '0', 'important');
+          mobileToggle.style.setProperty('bottom', '0', 'important');
+          mobileToggle.style.setProperty('margin-top', 'auto', 'important');
+          mobileToggle.style.setProperty('margin-bottom', 'auto', 'important');
+          mobileToggle.style.setProperty('transform', 'none', 'important');
+          mobileToggle.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          
+          console.log('[Navbar] Mobile toggle positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          mobileToggle.style.removeProperty('position');
+          mobileToggle.style.removeProperty('top');
+          mobileToggle.style.removeProperty('transform');
+          mobileToggle.style.removeProperty('z-index');
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared mobile toggle inline positioning');
+        }
+      }
+      
+      if (phoneBtn) {
+        // Icon sizing applies to all viewports
+        const phoneIcon = phoneBtn.querySelector('svg');
+        if (phoneIcon) {
+          phoneIcon.style.width = '24px';
+          phoneIcon.style.height = '24px';
+          phoneIcon.setAttribute('width', '24');
+          phoneIcon.setAttribute('height', '24');
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          phoneBtn.style.setProperty('position', 'absolute', 'important');
+          phoneBtn.style.setProperty('top', '0', 'important');
+          phoneBtn.style.setProperty('bottom', '0', 'important');
+          phoneBtn.style.setProperty('margin-top', 'auto', 'important');
+          phoneBtn.style.setProperty('margin-bottom', 'auto', 'important');
+          phoneBtn.style.setProperty('transform', 'none', 'important');
+          phoneBtn.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          
+          console.log('[Navbar] Phone button positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          phoneBtn.style.removeProperty('position');
+          phoneBtn.style.removeProperty('top');
+          phoneBtn.style.removeProperty('transform');
+          phoneBtn.style.removeProperty('z-index');
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared phone button inline positioning');
+        }
+      }
+    } else {
+      console.log('[Navbar] Could not parse background color:', bgColor);
+    }
+    
+    // MOBILE MENU TOGGLE
+    // Re-query in case DOM changed (mobileToggle already declared at top of function)
+    mobileToggle = document.getElementById('mobileToggle') ||
+                   document.querySelector('.mobile-toggle') ||
+                   document.querySelector('.hamburger') ||
+                   document.querySelector('.hamburger-menu') ||
+                   document.querySelector('.menu-toggle') ||
+                   document.querySelector('.burger-menu') ||
+                   document.querySelector('[aria-label="Menu"]') ||
+                   document.querySelector('[aria-label="תפריט"]');
+    
+    // EXPANDED SEARCH: Find nav menu by ID or class
+    const navMenu = document.getElementById('navMenu') ||
+                  document.querySelector('.nav-menu') ||
+                  document.querySelector('.nav-links') ||
+                  document.querySelector('nav ul:not(.submenu)');
+    
+    if (!mobileToggle || !navMenu) {
+      console.log('[Navbar] Mobile toggle or menu not found:', { toggle: !!mobileToggle, menu: !!navMenu });
+      return;
+    }
+    
+    // Ensure navMenu has ID for CSS targeting
+    if (!navMenu.id) {
+      navMenu.id = 'navMenu';
+    }
+    
+    console.log('[Navbar] Initializing mobile menu...');
+    
+    // Remove any existing event listeners by cloning the button
+    const newToggle = mobileToggle.cloneNode(true);
+    mobileToggle.parentNode.replaceChild(newToggle, mobileToggle);
+    
+    // Toggle menu handler (shared by click and touchend)
+    function handleToggle(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const hamburgerIcon = newToggle.querySelector('.hamburger-icon');
+      const closeIcon = newToggle.querySelector('.close-icon');
+      const isActive = navMenu.classList.contains('active');
+      
+      if (isActive) {
+        // Close menu
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed');
+      } else {
+        // Open menu
+        navMenu.classList.add('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'none', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'block', 'important');
+        document.body.style.overflow = 'hidden';
+        console.log('[Navbar] Menu opened');
+      }
+    }
+    
+    // Use click for desktop/emulation and touchend as iOS Safari fallback.
+    // Prevent double-fire with a timestamp guard.
+    var lastToggleTime = 0;
+    function guardedToggle(e) {
+      var now = Date.now();
+      if (now - lastToggleTime < 300) return;
+      lastToggleTime = now;
+      handleToggle(e);
+    }
+    
+    newToggle.addEventListener('click', guardedToggle);
+    newToggle.addEventListener('touchend', guardedToggle);
+    
+    // Close menu when clicking nav links (but NOT dropdown toggles)
+    const navLinks = navMenu.querySelectorAll('a');
+    navLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        // Don't close if it's a dropdown child (unless it's a real navigation link)
+        if (this.getAttribute('href') === '#') return;
+        
+        const hamburgerIcon = newToggle.querySelector('.hamburger-icon');
+        const closeIcon = newToggle.querySelector('.close-icon');
+        
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed (link clicked)');
+      });
+    });
+    
+    // DROPDOWN MENU TOGGLE (for mobile and touch devices)
+    var dropdownToggles = navMenu.querySelectorAll('.dropdown-toggle');
+    dropdownToggles.forEach(function(toggle) {
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var parent = this.closest('.nav-dropdown');
+        if (!parent) return;
+        
+        // Close other open dropdowns at the same level
+        var siblings = parent.parentNode.querySelectorAll('.nav-dropdown.open');
+        siblings.forEach(function(sib) {
+          if (sib !== parent) sib.classList.remove('open');
+        });
+        
+        parent.classList.toggle('open');
+        console.log('[Navbar] Dropdown toggled:', parent.classList.contains('open') ? 'open' : 'closed');
+      });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-dropdown')) {
+        var openDropdowns = document.querySelectorAll('.nav-dropdown.open');
+        openDropdowns.forEach(function(dd) { dd.classList.remove('open'); });
+      }
+    });
+    
+    console.log('[Navbar] Dropdown handlers initialized for ' + dropdownToggles.length + ' dropdowns');
+    
+    // Phone button functionality (phoneBtn already declared at top of function)
+    if (phoneBtn) {
+      phoneBtn.addEventListener('click', function() {
+        // Get phone number from placeholder in page or use default
+        const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
+        const phoneNumber = phoneLinks.length > 0 
+          ? phoneLinks[0].getAttribute('href').replace('tel:', '')
+          : '[business_phone]';
+        
+        window.location.href = 'tel:' + phoneNumber;
+        console.log('[Navbar] Phone button clicked');
+      });
+    }
+    
+    console.log('[Navbar] Mobile menu initialized successfully');
+    
+    // WhatsApp button visibility is now controlled via CSS (siteSettings).
+    // No JS-based desktop hiding — the button is visible on both mobile and desktop by default.
+  });
+})();
+
+</script>
+  
+  <main id="main">
+    <section data-band-index="0" id="hero" class="index-hero-section" data-layout-spec="בית-hero" dir="rtl" data-hero-type="fullscreen-scrim">
+  <!-- Background image layer -->
+  <div class="index-hero-bg" aria-hidden="true">
+    <img loading="eager" fetchpriority="high" data-hero-bg="true" data-placeholder="index-hero-image-1" data-context="Premium futuristic AI development studio at night: ultra-dark environment with deep black and navy tones, multiple glowing holographic screens displaying code and neural network visualizations, cyan and magenta neon light trails flowing like data streams, glass reflections on sleek surfaces, a high-end prototype lab atmosphere with floating light particles, subtle purple-to-cyan radial glow emanating from the right side, cinematic wide-angle composition with dramatic depth of field, photorealistic render quality" width="1200" height="600" src="/assets/site-index-hero-image-1.webp" alt="סטודיו פיתוח AI עתידני עם מסכים זוהרים ונתיבי אור ניאון">
+  </div>
+
+  <!-- Scrim overlay -->
+  <div class="index-hero-scrim" aria-hidden="true"></div>
+
+  <!-- Decorative: neon portal ring -->
+  <div class="index-hero-portal-ring" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 420 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="210" cy="90" rx="200" ry="82" stroke="#00D4FF" stroke-width="1.5" opacity="0.55"></ellipse>
+      <ellipse cx="210" cy="90" rx="200" ry="82" stroke="#00D4FF" stroke-width="6" opacity="0.08"></ellipse>
+    </svg>
+  </div>
+
+  <!-- Decorative: radial glow burst -->
+  <div class="index-hero-glow-burst" aria-hidden="true"></div>
+
+  <!-- Content overlay -->
+  <div class="index-hero-container">
+    <div class="index-hero-content">
+      <span class="index-hero-label">היי איי! — פיתוח דיגיטלי מבוסס AI</span>
+      <h1 class="index-hero-h1">הרעיון שלך.<br><span class="index-hero-gradient-text">מוצר דיגיטלי אמיתי.</span></h1>
+      <h3 class="index-hero-subtitle">אתרים, אפליקציות, שירותים ופתרונות דיגיטליים מותאמים אישית — מתוכננים, מעוצבים ובנויים מהר יותר מאי פעם, בעזרת טכנולוגיית AI מתקדמת.</h3>
+      <div class="index-hero-ctas">
+        <a href="#contact" class="index-hero-btn-primary">התחל את הרעיון שלך <i class="fa-solid fa-arrow-left"></i></a>
+        <a href="#services" class="index-hero-btn-secondary">גלה מה אפשר לבנות</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom divider: diagonal fade with neon horizon line -->
+  <div class="index-hero-divider-wrapper" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="hero-horizon-line" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#00D4FF" stop-opacity="0"></stop>
+          <stop offset="30%" stop-color="#00D4FF" stop-opacity="0.7"></stop>
+          <stop offset="70%" stop-color="#B44FFF" stop-opacity="0.5"></stop>
+          <stop offset="100%" stop-color="#B44FFF" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <!-- Dark fill area -->
+      <path d="M0,90 L0,52 Q360,28 720,44 T1440,36 L1440,90 Z" fill="#050810"></path>
+      <!-- Neon horizon line -->
+      <line x1="0" y1="52" x2="1440" y2="36" stroke="url(#hero-horizon-line)" stroke-width="1.5"></line>
+    </svg>
+  </div>
+</section>
+
+<section data-band-index="1" id="services" class="index-services-section" data-layout-spec="בית-services" dir="rtl">
+  <!-- Radial glow background decoration -->
+  <div class="iss-bg-glow" aria-hidden="true"></div>
+  <div class="iss-dot-grid" aria-hidden="true"></div>
+
+  <div class="iss-container">
+    <!-- Intro Block -->
+    <div class="iss-intro">
+      <span class="iss-eyebrow">מה אפשר לבנות?</span>
+      <h2 class="iss-heading">מרעיון למוצר דיגיטלי —<br><span class="iss-heading-accent">כל מה שאפשר לדמיין</span></h2>
+      <p class="iss-subtext">לא צריך צוות פיתוח. לא צריך ידע טכני. אם יש לך רעיון — אנחנו בונים אותו עם הטכנולוגיה המתקדמת ביותר בעולם. בניית אתרים, אפליקציות, שירותים דיגיטליים ועוד — מהיר, מדויק, ומותאם בדיוק לך.</p>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="iss-grid">
+
+      <!-- Row 1: Large card (start) + 2 stacked cards (end) -->
+      <article class="iss-card iss-card--large">
+        <div class="iss-card-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="6" width="22" height="16" rx="2" stroke="currentColor" stroke-width="1.5"></rect>
+            <line x1="4" y1="26" x2="26" y2="26" stroke="currentColor" stroke-width="1.5"></line>
+            <line x1="15" y1="26" x2="15" y2="32" stroke="currentColor" stroke-width="1.5"></line>
+            <line x1="10" y1="32" x2="20" y2="32" stroke="currentColor" stroke-width="1.5"></line>
+            <circle cx="32" cy="30" r="6" stroke="var(--secondary)" stroke-width="1.5"></circle>
+            <line x1="32" y1="27" x2="32" y2="33" stroke="var(--secondary)" stroke-width="1.5"></line>
+            <line x1="29" y1="30" x2="35" y2="30" stroke="var(--secondary)" stroke-width="1.5"></line>
+          </svg>
+        </div>
+        <div class="iss-card-content">
+          <span class="iss-card-tag">הכי מבוקש</span>
+          <h3>אתר אינטרנט מקצועי</h3>
+          <p>אתר עסקי, דף נחיתה, תיק עבודות, חנות אונליין — כל סוג של נוכחות דיגיטלית שאתה צריך. בניית אתרים מהירה עם AI שמייצר קוד מדויק, עיצוב מרשים, ותוכן שמוכר.</p>
+          <ul class="iss-card-features">
+            <li><span class="iss-dot iss-dot--cyan"></span>עיצוב מותאם אישית</li>
+            <li><span class="iss-dot iss-dot--cyan"></span>אופטימיזציה למובייל</li>
+            <li><span class="iss-dot iss-dot--lime"></span>מוכן תוך ימים ספורים</li>
+          </ul>
+        </div>
+        <div class="iss-card-glow iss-card-glow--cyan" aria-hidden="true"></div>
+      </article>
+
+      <div class="iss-stack">
+        <article class="iss-card iss-card--small">
+          <div class="iss-card-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="2" width="16" height="28" rx="3" stroke="currentColor" stroke-width="1.5"></rect>
+              <line x1="12" y1="26" x2="20" y2="26" stroke="currentColor" stroke-width="1.5"></line>
+              <rect x="12" y="7" width="8" height="5" rx="1" stroke="var(--primary)" stroke-width="1.2"></rect>
+              <line x1="12" y1="16" x2="20" y2="16" stroke="var(--primary)" stroke-width="1.2"></line>
+              <line x1="12" y1="19" x2="17" y2="19" stroke="var(--primary)" stroke-width="1.2"></line>
+            </svg>
+          </div>
+          <div class="iss-card-content">
+            <h3>אפליקציה לנייד</h3>
+            <p>פיתוח אפליקציה עם ממשק מלוטש, חווית משתמש מתקדמת, ופונקציונליות מלאה — ל-iOS ו-Android. מרעיון לאפליקציה פועלת בזמן שיא.</p>
+          </div>
+          <div class="iss-card-glow iss-card-glow--pink" aria-hidden="true"></div>
+        </article>
+
+        <article class="iss-card iss-card--small">
+          <div class="iss-card-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M10 16 L14 20 L22 12" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="16" cy="8" r="2" fill="var(--accent)" opacity="0.6"></circle>
+            </svg>
+          </div>
+          <div class="iss-card-content">
+            <h3>שירות דיגיטלי מותאם</h3>
+            <p>פלטפורמה, כלי SaaS, שירות מנוי, או כל מוצר דיגיטלי עם לוגיקה עסקית ייחודית — בנוי בדיוק לפי הצורך שלך.</p>
+          </div>
+          <div class="iss-card-glow iss-card-glow--lime" aria-hidden="true"></div>
+        </article>
+      </div>
+
+      <!-- Row 2: 2 stacked cards (start) + Large card (end) — inverted rhythm -->
+      <div class="iss-stack iss-stack--second">
+        <article class="iss-card iss-card--small">
+          <div class="iss-card-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="10" width="10" height="8" rx="2" stroke="var(--primary)" stroke-width="1.5"></rect>
+              <rect x="20" y="10" width="10" height="8" rx="2" stroke="var(--primary)" stroke-width="1.5"></rect>
+              <line x1="12" y1="14" x2="20" y2="14" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"></line>
+              <rect x="11" y="22" width="10" height="7" rx="2" stroke="var(--secondary)" stroke-width="1.5"></rect>
+              <line x1="16" y1="18" x2="16" y2="22" stroke="currentColor" stroke-width="1.5"></line>
+            </svg>
+          </div>
+          <div class="iss-card-content">
+            <h3>כלי אוטומציה חכם</h3>
+            <p>תהליכים שחוזרים על עצמם? בנינו עבורך כלי אוטומציה מבוסס AI שחוסך זמן, מונע טעויות, ומגדיל פרודוקטיביות.</p>
+          </div>
+          <div class="iss-card-glow iss-card-glow--cyan" aria-hidden="true"></div>
+        </article>
+
+        <article class="iss-card iss-card--small">
+          <div class="iss-card-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="16,3 20,12 30,13 23,20 25,29 16,24 7,29 9,20 2,13 12,12" stroke="currentColor" stroke-width="1.5" fill="none"></polygon>
+              <circle cx="16" cy="16" r="3" fill="var(--secondary)" opacity="0.8"></circle>
+            </svg>
+          </div>
+          <div class="iss-card-content">
+            <h3>MVP — מוצר ראשוני</h3>
+            <p>רוצה לבדוק רעיון בשוק לפני השקעה גדולה? נבנה עבורך MVP מהיר, ממוקד, ומוכן להצגה למשקיעים או למשתמשים ראשונים.</p>
+          </div>
+          <div class="iss-card-glow iss-card-glow--pink" aria-hidden="true"></div>
+        </article>
+      </div>
+
+      <article class="iss-card iss-card--large iss-card--alt">
+        <div class="iss-card-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="14" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="M14 20 Q17 14 20 20 Q23 26 26 20" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="20" cy="8" r="2.5" fill="var(--primary)" opacity="0.7"></circle>
+            <circle cx="32" cy="20" r="2.5" fill="var(--secondary)" opacity="0.7"></circle>
+            <circle cx="20" cy="32" r="2.5" fill="var(--accent)" opacity="0.7"></circle>
+            <circle cx="8" cy="20" r="2.5" fill="var(--primary)" opacity="0.4"></circle>
+          </svg>
+        </div>
+        <div class="iss-card-content">
+          <span class="iss-card-tag iss-card-tag--pink">AI בלב המוצר</span>
+          <h3>מוצר AI מותאם אישית</h3>
+          <p>צ'אטבוט חכם, מנוע המלצות, ניתוח נתונים אוטומטי, מחולל תוכן — כל מוצר שמשתמש ב-AI כחלק מהפונקציונליות שלו. זה המקום שבו הטכנולוגיה הכי מתקדמת פוגשת את הרעיון שלך.</p>
+          <ul class="iss-card-features">
+            <li><span class="iss-dot iss-dot--pink"></span>שילוב מודלי שפה מתקדמים</li>
+            <li><span class="iss-dot iss-dot--cyan"></span>ממשק משתמש אינטואיטיבי</li>
+            <li><span class="iss-dot iss-dot--lime"></span>עדכונים שוטפים עם latest AI developments</li>
+          </ul>
+        </div>
+        <div class="iss-card-glow iss-card-glow--pink-large" aria-hidden="true"></div>
+      </article>
+
+    </div>
+    <!-- End Grid -->
+  </div>
+
+  <!-- Bottom Angular Divider -->
+  <div class="iss-divider-wrapper">
+    <div class="iss-divider-glow" aria-hidden="true"></div>
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,90 L0,55 L300,20 L600,50 L900,15 L1200,45 L1200,90 Z" fill="var(--bg-light)"></path>
+    </svg>
+  </div>
+</section>
+
+<section data-band-index="2" id="process" class="index-process-section" data-layout-spec="בית-process" dir="rtl">
+  <!-- Decorative dot grid -->
+  <div class="index-process-dot-grid" aria-hidden="true"></div>
+
+  <div class="index-process-container">
+    <!-- Header -->
+    <div class="index-process-header">
+      <span class="index-process-label">תהליך העבודה</span>
+      <h2 class="index-process-title">מרעיון למוצר עובד — <span class="index-process-title-accent">בשלושה צעדים</span></h2>
+      <p class="index-process-subtitle">אין צורך בידע טכני. אין צורך בצוות פיתוח. תשתף/י אותנו ברעיון שלך, ואנחנו נהפוך אותו למציאות דיגיטלית — מהיר, חכם, ומדויק.</p>
+    </div>
+
+    <!-- Three step cards row -->
+    <div class="index-process-steps">
+      <!-- Connector line (decorative) -->
+      <div class="index-process-connector" aria-hidden="true">
+        <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 900 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="0" y1="6" x2="900" y2="6" stroke="url(#connectorGrad)" stroke-width="1.5" stroke-dasharray="6 5"></line>
+          <defs>
+            <linearGradient id="connectorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.7"></stop>
+              <stop offset="50%" stop-color="#FF4FA3" stop-opacity="0.5"></stop>
+              <stop offset="100%" stop-color="#C6FF3B" stop-opacity="0.7"></stop>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Step 1 -->
+      <article class="index-process-card">
+        <div class="index-process-card-inner">
+          <div class="index-process-step-number" data-step="01">01</div>
+          <div class="index-process-card-icon">
+            <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3"></circle>
+              <path d="M24 14 L24 24 M24 24 L30 30" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="24" cy="24" r="3" fill="var(--primary)"></circle>
+              <path d="M16 20 Q24 10 32 20" stroke="var(--secondary)" stroke-width="1.5" stroke-linecap="round" fill="none"></path>
+            </svg>
+          </div>
+          <h3 class="index-process-card-title">הרעיון שלך</h3>
+          <p class="index-process-card-desc">מספר/ת לנו על הרעיון — מה אתה/את רוצה לבנות, למי זה מיועד, ומה המטרה. לא צריך מסמכים מסודרים, רק את הרעיון הגולמי.</p>
+          <ul class="index-process-card-tags">
+            <li>שיחת גילוי</li>
+            <li>מיפוי צרכים</li>
+            <li>הגדרת מטרה</li>
+          </ul>
+        </div>
+        <div class="index-process-card-glow index-process-card-glow--cyan" aria-hidden="true"></div>
+      </article>
+
+      <!-- Arrow connector -->
+      <div class="index-process-arrow" aria-hidden="true">
+        <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 16 L10 16 M10 16 L15 11 M10 16 L15 21" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+
+      <!-- Step 2 -->
+      <article class="index-process-card">
+        <div class="index-process-card-inner">
+          <div class="index-process-step-number" data-step="02">02</div>
+          <div class="index-process-card-icon">
+            <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="8" y="12" width="32" height="24" rx="4" stroke="var(--secondary)" stroke-width="1.5"></rect>
+              <path d="M14 20 L22 20 M14 24 L28 24 M14 28 L20 28" stroke="var(--secondary)" stroke-width="1.5" stroke-linecap="round"></path>
+              <circle cx="34" cy="20" r="5" stroke="var(--accent)" stroke-width="1.5"></circle>
+              <path d="M31.5 20 L33 21.5 L36.5 18" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <h3 class="index-process-card-title">בנייה עם AI</h3>
+          <p class="index-process-card-desc">הבינה המלאכותית שלנו מתכננת, מעצבת ובונה את המוצר הדיגיטלי שלך — אתר, אפליקציה או שירות — עם פיקוח אנושי צמוד בכל שלב.</p>
+          <ul class="index-process-card-tags">
+            <li>עיצוב UI</li>
+            <li>אב-טיפוס</li>
+            <li>פיתוח מלא</li>
+          </ul>
+        </div>
+        <div class="index-process-card-glow index-process-card-glow--pink" aria-hidden="true"></div>
+      </article>
+
+      <!-- Arrow connector -->
+      <div class="index-process-arrow" aria-hidden="true">
+        <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 16 L10 16 M10 16 L15 11 M10 16 L15 21" stroke="var(--secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+
+      <!-- Step 3 -->
+      <article class="index-process-card">
+        <div class="index-process-card-inner">
+          <div class="index-process-step-number" data-step="03">03</div>
+          <div class="index-process-card-icon">
+            <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M24 8 L28 18 L39 18 L30 25 L33 36 L24 29 L15 36 L18 25 L9 18 L20 18 Z" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round"></path>
+              <circle cx="24" cy="24" r="4" fill="var(--accent)" opacity="0.3"></circle>
+              <path d="M24 38 L24 42 M18 40 L30 40" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <h3 class="index-process-card-title">השקה ועלייה לאוויר</h3>
+          <p class="index-process-card-desc">המוצר שלך עולה לאוויר. אנחנו מלווים את ההשקה, מבצעים שיפורים לפי פידבק ראשוני, ומוודאים שהכל עובד בצורה מושלמת.</p>
+          <ul class="index-process-card-tags">
+            <li>בדיקות איכות</li>
+            <li>השקה</li>
+            <li>תמיכה שוטפת</li>
+          </ul>
+        </div>
+        <div class="index-process-card-glow index-process-card-glow--green" aria-hidden="true"></div>
+      </article>
+    </div>
+
+    <!-- Mini output panels row -->
+    <div class="index-process-outputs">
+      <div class="index-process-outputs-label">מה מקבלים בתהליך</div>
+      <div class="index-process-outputs-grid">
+        <div class="index-process-output-item">
+          <i class="fa-regular fa-object-group" aria-hidden="true"></i>
+          <span>Wireframes</span>
+        </div>
+        <div class="index-process-output-item">
+          <i class="fa-solid fa-palette" aria-hidden="true"></i>
+          <span>עיצוב UI</span>
+        </div>
+        <div class="index-process-output-item">
+          <i class="fa-regular fa-window-maximize" aria-hidden="true"></i>
+          <span>אב-טיפוס</span>
+        </div>
+        <div class="index-process-output-item">
+          <i class="fa-solid fa-code" aria-hidden="true"></i>
+          <span>בנייה מלאה</span>
+        </div>
+        <div class="index-process-output-item">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+          <span>שיפורים</span>
+        </div>
+        <div class="index-process-output-item">
+          <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+          <span>השקה</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom wave divider into dark section -->
+  <div class="index-process-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="waveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#111318" stop-opacity="1"></stop>
+          <stop offset="30%" stop-color="#111318" stop-opacity="1"></stop>
+          <stop offset="50%" stop-color="#00D4FF" stop-opacity="0.18"></stop>
+          <stop offset="70%" stop-color="#111318" stop-opacity="1"></stop>
+          <stop offset="100%" stop-color="#111318" stop-opacity="1"></stop>
+        </linearGradient>
+      </defs>
+      <!-- Cyan bloom line -->
+      <path d="M0,42 Q180,28 360,38 T720,30 T1080,38 T1440,32" stroke="#00D4FF" stroke-width="1" fill="#050810" opacity="0.35"></path>
+      <!-- Main wave fill -->
+      <path d="M0,90 L0,45 Q180,28 360,40 T720,32 T1080,40 T1440,34 L1440,90 Z" fill="#050810"></path>
+    </svg>
+  </div>
+</section>
+
+<section data-band-index="3" id="benefits" class="index-benefits-section" data-layout-spec="בית-benefits" dir="rtl">
+  <!-- Decorative dot grid -->
+  <div class="ibs-dot-grid" aria-hidden="true"></div>
+  <!-- Decorative radial glow -->
+  <div class="ibs-glow-orb ibs-glow-cyan" aria-hidden="true"></div>
+  <div class="ibs-glow-orb ibs-glow-magenta" aria-hidden="true"></div>
+
+  <div class="ibs-container">
+    <!-- LEFT column (content) — in RTL this is the START column, appears on the right visually -->
+    <div class="ibs-content-col">
+      <div class="ibs-eyebrow">
+        <span class="ibs-eyebrow-dot"></span>
+        <span>למה היי איי!</span>
+      </div>
+      <h2 class="ibs-heading">מהרעיון שלך<br>למוצר דיגיטלי<br><em class="ibs-heading-accent">בזמן שיא</em></h2>
+
+      <div class="ibs-benefits-stack">
+        <!-- Benefit 1 -->
+        <article class="ibs-benefit-block">
+          <div class="ibs-benefit-header">
+            <span class="ibs-benefit-num">01</span>
+            <h3 class="ibs-benefit-title">מהירות שלא הכרתם</h3>
+          </div>
+          <p class="ibs-benefit-desc">מה שפעם לקח חודשים של פיתוח — אנחנו מספקים תוך ימים. בזכות תהליכי AI מתקדמים, אתם מקבלים פרוטוטייפ עובד מהיום הראשון ומוצר מלא בתוך שבועות ספורים.</p>
+          <div class="ibs-benefit-bar"><div class="ibs-benefit-bar-fill" style="width:92%"></div></div>
+        </article>
+
+        <!-- Benefit 2 -->
+        <article class="ibs-benefit-block">
+          <div class="ibs-benefit-header">
+            <span class="ibs-benefit-num">02</span>
+            <h3 class="ibs-benefit-title">ללא ידע טכני — בכלל</h3>
+          </div>
+          <p class="ibs-benefit-desc">אין צורך בניסיון בפיתוח, בקוד או בעיצוב. אתם מביאים את הרעיון — אנחנו מתרגמים אותו לשפה הטכנולוגית ובונים עבורכם כל מה שצריך. מרעיון למוצר, בלי מחסומים.</p>
+          <div class="ibs-benefit-bar"><div class="ibs-benefit-bar-fill ibs-bar-secondary" style="width:88%"></div></div>
+        </article>
+
+        <!-- Benefit 3 -->
+        <article class="ibs-benefit-block">
+          <div class="ibs-benefit-header">
+            <span class="ibs-benefit-num">03</span>
+            <h3 class="ibs-benefit-title">כל מוצר דיגיטלי שתדמיינו</h3>
+          </div>
+          <p class="ibs-benefit-desc">אתר, אפליקציה, שירות אוטומטי, כלי AI פנימי — אם ניתן לבנות אותו בעידן הדיגיטלי, אנחנו בונים. הגמישות שלנו מאפשרת לכם לחשוב בגדול מבלי לדאוג לגבולות הטכנולוגיה.</p>
+          <div class="ibs-benefit-bar"><div class="ibs-benefit-bar-fill ibs-bar-accent" style="width:95%"></div></div>
+        </article>
+
+        <!-- Benefit 4 -->
+        <article class="ibs-benefit-block">
+          <div class="ibs-benefit-header">
+            <span class="ibs-benefit-num">04</span>
+            <h3 class="ibs-benefit-title">תוצאות ברמה פרימיום</h3>
+          </div>
+          <p class="ibs-benefit-desc">פיתוח AI מתקדם לא אומר פשרות על עיצוב. כל מוצר שאנחנו בונים נראה ומרגיש כמו מוצר של חברת טכנולוגיה מובילה — חווית משתמש מדויקת, ממשק מלוטש ואיכות שמרשימה.</p>
+          <div class="ibs-benefit-bar"><div class="ibs-benefit-bar-fill ibs-bar-pink" style="width:85%"></div></div>
+        </article>
+      </div>
+    </div>
+
+    <!-- RIGHT column (visual proof) — in RTL this is the END column, appears on the left visually -->
+    <div class="ibs-visual-col">
+      <!-- Backplate peek top-end -->
+      <div class="ibs-backplate ibs-backplate-top" aria-hidden="true"></div>
+      <!-- Backplate peek bottom-start -->
+      <div class="ibs-backplate ibs-backplate-bottom" aria-hidden="true"></div>
+
+      <!-- Main device frame -->
+      <div class="ibs-device-frame">
+        <div class="ibs-device-chrome">
+          <div class="ibs-device-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="ibs-device-url-bar">
+            <span class="ibs-lock-icon"><i class="fas fa-lock"></i></span>
+            <span>app.hiai.co.il</span>
+          </div>
+        </div>
+        <div class="ibs-device-screen">
+          <img loading="lazy" decoding="async" data-placeholder="index-benefits-image-1" data-context="A sleek dark-themed AI product dashboard interface showing a modern web application with glowing cyan and magenta neon accents on a near-black background. The UI displays analytics charts, a sidebar navigation, and a code/design editor panel. The aesthetic is futuristic and premium — like a high-end SaaS product built with cutting-edge AI technology. The interface should look like a real, polished digital product ready for launch." width="600" height="400" src="/assets/site-index-benefits-image-1.webp" alt="ממשק מוצר דיגיטלי מתקדם שנבנה עם AI">
+          <!-- Overlay UI elements for authenticity -->
+          <div class="ibs-screen-overlay">
+            <div class="ibs-ui-chip ibs-chip-top">
+              <i class="fas fa-bolt"></i>
+              <span>AI פעיל</span>
+            </div>
+            <div class="ibs-ui-stat-row">
+              <div class="ibs-ui-stat">
+                <span class="ibs-stat-val">98%</span>
+                <span class="ibs-stat-label">ביצועים</span>
+              </div>
+              <div class="ibs-ui-stat">
+                <span class="ibs-stat-val">4.9</span>
+                <span class="ibs-stat-label">דירוג</span>
+              </div>
+              <div class="ibs-ui-stat">
+                <span class="ibs-stat-val">12d</span>
+                <span class="ibs-stat-label">לאוויר</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating badge -->
+      <div class="ibs-floating-badge" aria-hidden="true">
+        <i class="fas fa-check-circle"></i>
+        <span>מוצר מוכן להשקה</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom divider: gradient fade with lime sweep -->
+  <div class="ibs-divider-wrapper" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ibs-div-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#C6FF3B" stop-opacity="0"></stop>
+          <stop offset="30%" stop-color="#C6FF3B" stop-opacity="0.18"></stop>
+          <stop offset="60%" stop-color="#00D4FF" stop-opacity="0.1"></stop>
+          <stop offset="100%" stop-color="#C6FF3B" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <!-- Dark fill for seamless transition to next section -->
+      <path d="M0,100 L0,55 Q200,40 400,52 T700,44 Q900,36 1200,50 L1200,100 Z" fill="var(--bg-light)"></path>
+      <!-- Thin lime sweep line -->
+      <path d="M0,55 Q200,40 400,52 T700,44 Q900,36 1200,50" fill="var(--bg-light)" stroke="url(#ibs-div-grad)" stroke-width="1.5"></path>
+    </svg>
+  </div>
+</section>
+
+<section data-band-index="4" id="testimonials" class="index-testimonials-section" data-layout-spec="בית-testimonials" dir="rtl">
+  <!-- Decorative background elements -->
+  <div class="its-bg-decoration" aria-hidden="true">
+    <div class="its-glow-orb its-glow-orb--cyan"></div>
+    <div class="its-glow-orb its-glow-orb--magenta"></div>
+  </div>
+
+  <div class="its-container">
+    <!-- Section Header -->
+    <div class="its-header">
+      <span class="its-label">מה אומרים עלינו</span>
+      <h2 class="its-heading">תוצאות אמיתיות, לקוחות אמיתיים</h2>
+      <p class="its-subheading">מרעיון מעורפל למוצר דיגיטלי עובד — אלה הסיפורים של אנשים שעשו את הצעד.</p>
+    </div>
+
+    <!-- Testimonials Grid -->
+    <div class="its-grid">
+
+      <!-- Card 1 - Left -->
+      <article class="its-card its-card--side">
+        <div class="its-card-sheen" aria-hidden="true"></div>
+        <div class="its-quote-icon" aria-hidden="true">
+          <svg data-no-icon-edit="true" aria-hidden="true" width="28" height="20" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 20V12.667C0 5.556 4.444 1.333 13.333 0L14.667 2.667C10.222 3.778 7.778 6.222 7.333 10H12V20H0ZM16 20V12.667C16 5.556 20.444 1.333 29.333 0L30.667 2.667C26.222 3.778 23.778 6.222 23.333 10H28V20H16Z" fill="currentColor"></path>
+          </svg>
+        </div>
+        <blockquote class="its-quote">
+          <p>חיפשתי מישהו שיבין את הרעיון שלי ולא רק יבנה קוד. קיבלתי אתר מרהיב תוך שבועיים, עם ממשק שהלקוחות שלי פשוט מתאהבים בו. לא האמנתי שזה אפשרי כל כך מהר.</p>
+        </blockquote>
+        <footer class="its-card-footer">
+          <div class="its-avatar">
+            <span class="its-avatar-initials">מ״כ</span>
+          </div>
+          <div class="its-author-info">
+            <strong class="its-author-name">מיכל כהן</strong>
+            <span class="its-author-role">מעצבת פנים עצמאית</span>
+          </div>
+        </footer>
+        <div class="its-stars" aria-label="דירוג 5 כוכבים">
+          <span aria-hidden="true">★★★★★</span>
+        </div>
+      </article>
+
+      <!-- Card 2 - Center (Featured) -->
+      <article class="its-card its-card--center">
+        <div class="its-card-sheen" aria-hidden="true"></div>
+        <div class="its-featured-badge">הכי פופולרי</div>
+        <div class="its-quote-icon" aria-hidden="true">
+          <svg data-no-icon-edit="true" aria-hidden="true" width="28" height="20" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 20V12.667C0 5.556 4.444 1.333 13.333 0L14.667 2.667C10.222 3.778 7.778 6.222 7.333 10H12V20H0ZM16 20V12.667C16 5.556 20.444 1.333 29.333 0L30.667 2.667C26.222 3.778 23.778 6.222 23.333 10H28V20H16Z" fill="currentColor"></path>
+          </svg>
+        </div>
+        <blockquote class="its-quote">
+          <p>הייתה לי אפליקציה בראש כבר שנתיים — לא ידעתי מאיפה להתחיל ולא היה לי תקציב לצוות פיתוח. היי איי! לקחו את הסקיצות שלי ובנו אפליקציה פועלת עם בסיס נתונים, לוגין משתמשים, וממשק מלוטש. זה שינה את העסק שלי לחלוטין.</p>
+        </blockquote>
+        <footer class="its-card-footer">
+          <div class="its-avatar its-avatar--center">
+            <span class="its-avatar-initials">א״ל</span>
+          </div>
+          <div class="its-author-info">
+            <strong class="its-author-name">אלון לוי</strong>
+            <span class="its-author-role">יזם טכנולוגי, סטארטאפ FinTech</span>
+          </div>
+        </footer>
+        <div class="its-stars its-stars--center" aria-label="דירוג 5 כוכבים">
+          <span aria-hidden="true">★★★★★</span>
+        </div>
+      </article>
+
+      <!-- Card 3 - Right -->
+      <article class="its-card its-card--side">
+        <div class="its-card-sheen" aria-hidden="true"></div>
+        <div class="its-quote-icon" aria-hidden="true">
+          <svg data-no-icon-edit="true" aria-hidden="true" width="28" height="20" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 20V12.667C0 5.556 4.444 1.333 13.333 0L14.667 2.667C10.222 3.778 7.778 6.222 7.333 10H12V20H0ZM16 20V12.667C16 5.556 20.444 1.333 29.333 0L30.667 2.667C26.222 3.778 23.778 6.222 23.333 10H28V20H16Z" fill="currentColor"></path>
+          </svg>
+        </div>
+        <blockquote class="its-quote">
+          <p>ניסיתי פלטפורמות אחרות ותמיד נתקעתי על הפרטים הטכניים. כאן הכל היה שקוף, מהיר, ועם ליווי אישי בכל שלב. השירות שלי עלה לאוויר תוך 10 ימים בדיוק כמו שדמיינתי.</p>
+        </blockquote>
+        <footer class="its-card-footer">
+          <div class="its-avatar">
+            <span class="its-avatar-initials">ש״מ</span>
+          </div>
+          <div class="its-author-info">
+            <strong class="its-author-name">שירה מזרחי</strong>
+            <span class="its-author-role">מאמנת כושר ותזונה</span>
+          </div>
+        </footer>
+        <div class="its-stars" aria-label="דירוג 5 כוכבים">
+          <span aria-hidden="true">★★★★★</span>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Trust Chips Row -->
+    <div class="its-trust-row" role="list">
+      <div class="its-trust-chip" role="listitem">
+        <span class="its-trust-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </span>
+        <span>איכות ללא פשרות</span>
+      </div>
+      <div class="its-trust-chip" role="listitem">
+        <span class="its-trust-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </span>
+        <span>מסירה מהירה</span>
+      </div>
+      <div class="its-trust-chip" role="listitem">
+        <span class="its-trust-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </span>
+        <span>תקשורת ברורה</span>
+      </div>
+      <div class="its-trust-chip" role="listitem">
+        <span class="its-trust-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <span>ליווי אישי לאורך הדרך</span>
+      </div>
+      <div class="its-trust-chip" role="listitem">
+        <span class="its-trust-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </span>
+        <span>איטרציות מהירות</span>
+      </div>
+      <div class="its-trust-chip" role="listitem">
+        <span class="its-trust-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </span>
+        <span>ביצוע מלוטש</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Divider: Fractured polygonal edge -->
+  <div class="its-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="its-edge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(0,212,255,0.25)"></stop>
+          <stop offset="35%" stop-color="rgba(0,212,255,0)"></stop>
+          <stop offset="65%" stop-color="rgba(255,79,163,0)"></stop>
+          <stop offset="100%" stop-color="rgba(255,79,163,0.2)"></stop>
+        </linearGradient>
+      </defs>
+      <!-- Main dark fill -->
+      <path d="M0,90 L0,52 L80,38 L160,55 L240,28 L320,48 L400,22 L480,44 L560,18 L640,40 L720,14 L800,36 L880,20 L960,42 L1040,16 L1120,38 L1200,24 L1280,46 L1360,30 L1440,50 L1440,90 Z" fill="#0A0E1A"></path>
+      <!-- Neon highlight edge -->
+      <path d="M0,52 L80,38 L160,55 L240,28 L320,48 L400,22 L480,44 L560,18 L640,40 L720,14 L800,36 L880,20 L960,42 L1040,16 L1120,38 L1200,24 L1280,46 L1360,30 L1440,50" fill="#0A0E1A" stroke="url(#its-edge-grad)" stroke-width="1.5"></path>
+    </svg>
+  </div>
+</section>
+
+<section data-band-index="5" id="stats" class="index-stats-section" data-layout-spec="בית-stats" dir="rtl">
+  <div class="index-stats-container">
+
+    <!-- Right: Headline Block -->
+    <div class="index-stats-headline">
+      <span class="index-stats-eyebrow">מספרים שמדברים בעד עצמם</span>
+      <h2 class="index-stats-h2">ממרעיון<br>למוצר דיגיטלי<br><em>מהר יותר</em><br>ממה שדמיינת</h2>
+      <p class="index-stats-sub">אנחנו משתמשים בפיתוח AI מתקדם כדי לקצר דרמטית את הדרך בין הרעיון שלך לבין מוצר עובד — אתר, אפליקציה, שירות דיגיטלי, או כל דבר אחר.</p>
+      <div class="index-stats-trust-badges">
+        <div class="index-stats-badge">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          <span>פיתוח AI-First מהיום הראשון</span>
+        </div>
+        <div class="index-stats-badge">
+          <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+          <span>ליווי אישי לכל לקוח</span>
+        </div>
+        <div class="index-stats-badge">
+          <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+          <span>חשיבת מוצר ברמה פרימיום</span>
+        </div>
+        <div class="index-stats-badge">
+          <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+          <span>איטרציות מהירות ללא עלויות נוספות</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left: Metrics Grid + Proof Column -->
+    <div class="index-stats-right-panel">
+      <div class="index-stats-metrics-grid">
+
+        <div class="index-stats-metric-card">
+          <div class="index-stats-metric-number">48<span class="index-stats-unit">שע׳</span></div>
+          <div class="index-stats-metric-sep"></div>
+          <p class="index-stats-metric-label">זמן ממוצע למוצר ראשוני עובד מרגע קבלת הבריף</p>
+        </div>
+
+        <div class="index-stats-metric-card">
+          <div class="index-stats-metric-number">10<span class="index-stats-unit">×</span></div>
+          <div class="index-stats-metric-sep"></div>
+          <p class="index-stats-metric-label">מהירות פיתוח גבוהה יותר בהשוואה לתהליך קלאסי</p>
+        </div>
+
+        <div class="index-stats-metric-card">
+          <div class="index-stats-metric-number">∞</div>
+          <div class="index-stats-metric-sep"></div>
+          <p class="index-stats-metric-label">סוגי מוצרים דיגיטליים — אתר, אפליקציה, שירות, כלי AI פנימי ועוד</p>
+        </div>
+
+        <div class="index-stats-metric-card">
+          <div class="index-stats-metric-number">100<span class="index-stats-unit">%</span></div>
+          <div class="index-stats-metric-sep"></div>
+          <p class="index-stats-metric-label">התאמה אישית — כל פרויקט בנוי בדיוק לפי הצרכים שלך</p>
+        </div>
+
+      </div>
+
+      <div class="index-stats-proof-strip">
+        <div class="index-stats-proof-item">
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          <span>פיתוח עם latest AI developments</span>
+        </div>
+        <div class="index-stats-proof-item">
+          <i class="fa-solid fa-comments" aria-hidden="true"></i>
+          <span>תקשורת ישירה — ללא ביורוקרטיה</span>
+        </div>
+        <div class="index-stats-proof-item">
+          <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+          <span>השקה מהירה לשוק</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom neon runway divider -->
+  <div class="index-stats-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="stats-runway-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#050810"></stop>
+          <stop offset="42%" stop-color="#050810"></stop>
+          <stop offset="50%" stop-color="#00D4FF" stop-opacity="0.18"></stop>
+          <stop offset="58%" stop-color="#050810"></stop>
+          <stop offset="100%" stop-color="#050810"></stop>
+        </linearGradient>
+      </defs>
+      <!-- base fill for next section -->
+      <path d="M0,90 L0,55 Q300,30 600,48 Q900,66 1200,55 L1200,90 Z" fill="#050810"></path>
+      <!-- neon runway beam -->
+      <ellipse cx="600" cy="56" rx="180" ry="10" fill="url(#stats-runway-grad)" opacity="0.7"></ellipse>
+      <ellipse cx="600" cy="62" rx="80" ry="5" fill="#00D4FF" opacity="0.12"></ellipse>
+    </svg>
+  </div>
+
+</section>
+
+<section data-band-index="6" id="contact" class="index-contact-section" data-layout-spec="בית-contact" dir="rtl">
+  <!-- Decorative radial glow -->
+  <div class="contact-glow-cyan" aria-hidden="true"></div>
+  <div class="contact-glow-magenta" aria-hidden="true"></div>
+
+  <div class="contact-container">
+    <!-- Right Column: Closing copy -->
+    <div class="contact-copy">
+      <span class="contact-eyebrow">מוכנים להתחיל?</span>
+      <h2 class="contact-heading">הרעיון שלך הוא<br><span class="contact-heading-accent">המוצר הבא</span></h2>
+      <p class="contact-body">לא צריך קוד, לא צריך ניסיון טכני. מספיק שיש לך רעיון — ואנחנו נהפוך אותו למציאות דיגיטלית. אתר, אפליקציה, שירות, או כל מוצר שאפשר לבנות עם AI מתקדם. תאר לנו מה אתה רוצה לבנות, ונתחיל מיד.</p>
+      <div class="contact-promise">
+        <div class="contact-promise-item">
+          <span class="promise-dot" aria-hidden="true"></span>
+          <span>מענה תוך 24 שעות</span>
+        </div>
+        <div class="contact-promise-item">
+          <span class="promise-dot promise-dot--magenta" aria-hidden="true"></span>
+          <span>ייעוץ ראשוני ללא עלות</span>
+        </div>
+        <div class="contact-promise-item">
+          <span class="promise-dot promise-dot--accent" aria-hidden="true"></span>
+          <span>מרעיון למוצר — מהיר מתמיד</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left Column: Contact Form -->
+    <div class="contact-form-wrapper">
+      <form class="contact-form" novalidate="">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contact-name">שם מלא</label>
+            <input type="text" id="contact-name" name="name" placeholder="ישראל ישראלי" autocomplete="name" required="">
+          </div>
+          <div class="form-group">
+            <label for="contact-email">אימייל</label>
+            <input type="email" id="contact-email" name="email" placeholder="your@email.com" autocomplete="email" required="">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="contact-phone">טלפון</label>
+          <input type="tel" id="contact-phone" name="phone" placeholder="050-000-0000" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label for="contact-message">ספר לנו על הרעיון שלך</label>
+          <textarea id="contact-message" name="message" placeholder="אני רוצה לבנות..." rows="5" required=""></textarea>
+        </div>
+        <div class="privacy-consent">
+          <label class="privacy-consent-label">
+            <input type="checkbox" name="privacy_consent" class="privacy-consent-checkbox" required="">
+            <span>קראתי ואני מסכים/ה ל<a href="/terms" target="_blank">תנאי השימוש</a> ול<a href="/privacy" target="_blank">מדיניות הפרטיות</a></span>
+          </label>
+        </div>
+        <button type="submit" class="contact-submit">
+          <span>בואו נבנה את זה</span>
+          <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+  </main>
+  
+  <footer class="site-footer" dir="rtl" aria-label="כותרת תחתונה של האתר"> <div class="footer-container"> <div class="footer-top"> <div class="footer-col footer-brand"> <img src="/assets/technology-ai-development-logo.webp" alt="היי איי!" class="logo"> <p class="footer-tagline">הופכים רעיונות דיגיטליים למציאות — מהר יותר ממה שדמיינת, בעזרת בינה מלאכותית מתקדמת.</p> <div class="footer-social">    </div> </div> <div class="footer-col footer-links"> <h3 class="footer-heading">ניווט מהיר</h3> <ul class="footer-nav"> <li><a href="#services">Services</a></li> <li><a href="#process">Process</a></li> <li><a href="#benefits">Benefits</a></li> <li><a href="#testimonials">Testimonials</a></li> <li><a href="#stats">Stats</a></li> </ul> </div> <div class="footer-col footer-contact-col"> <h3 class="footer-heading">צור קשר</h3> <ul class="footer-contact"> <li> <span class="contact-icon"><i class="fas fa-envelope"></i></span> <span class="contact-text"><a href="mailto:[business_email]">[business_email]</a></span> </li> <li> <span class="contact-icon"><i class="fas fa-phone"></i></span> <span class="contact-text"><a href="tel:[business_phone]">[business_phone]</a></span> </li> <li><a href="/"><span class="contact-icon"><i class="fas fa-map-marker-alt"></i></span> <span class="contact-text">[business_address]</span></a></li> </ul> </div> <div class="footer-col footer-hours"> <h3 class="footer-heading">שעות פעילות</h3> <ul class="footer-hours-list"> <li><a href="/"><span class="day">ראשון – חמישי</span><span class="time">09:00 – 18:00</span></a></li> <li><a href="/"><span class="day">שישי</span><span class="time">09:00 – 13:00</span></a></li> <li><a href="/"><span class="day">שבת</span><span class="time closed">סגור</span></a></li> </ul> <div class="footer-badge"><i class="fas fa-robot"></i> תמיכת AI זמינה 24/7</div> </div> </div> <div class="footer-bottom"> <div class="footer-copyright">© 2026 היי איי!. כל הזכויות שמורות.</div> <div class="footer-legal"> <a href="/privacy">מדיניות פרטיות</a> <span class="footer-divider">|</span> <a href="/terms">תנאי שימוש</a> <span class="footer-divider">|</span> <a href="/accessibility">נגישות</a> <span class="footer-divider">|</span> <a href="https://zappy5.com" target="_blank" class="zappy-attribution">נוצר באמצעות Zappy</a> </div> </div> </div> <div class="footer-glow-line"></div> </footer>
+  
+  <a href="https://wa.me/[whatsapp_handle]" class="whatsapp-float" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+  
+  <div data-integration="accessibility:toolbar"></div>
+
+    <script src="/script.js"></script>
+
+    <script id="zappy-mobile-submenu-script">
+    (function() {
+      function initMobileSubmenuToggles() {
+        if (window.innerWidth > 768) {
+          document.querySelectorAll('.mobile-submenu-toggle').forEach(function(btn) { btn.remove(); });
+          document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) { menu.classList.remove('mobile-expanded'); });
+          return;
+        }
+        var items = document.querySelectorAll('.nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu)');
+        items.forEach(function(li) {
+          if (li.querySelector('.mobile-submenu-toggle')) return;
+          var submenu = li.querySelector('.sub-menu');
+          var parentLink = li.querySelector(':scope > a');
+          if (!submenu || !parentLink) return;
+          var toggleBtn = document.createElement('button');
+          toggleBtn.className = 'mobile-submenu-toggle';
+          toggleBtn.setAttribute('aria-label', 'Toggle submenu');
+          toggleBtn.setAttribute('type', 'button');
+          parentLink.insertAdjacentElement('afterend', toggleBtn);
+          toggleBtn.addEventListener('click', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) {
+              if (menu !== submenu) { menu.classList.remove('mobile-expanded'); var t = menu.parentElement.querySelector('.mobile-submenu-toggle'); if(t) t.classList.remove('expanded'); }
+            });
+            submenu.classList.toggle('mobile-expanded');
+            toggleBtn.classList.toggle('expanded');
+          });
+        });
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initMobileSubmenuToggles); }
+      else { initMobileSubmenuToggles(); }
+      var resizeTimer; window.addEventListener('resize', function() { clearTimeout(resizeTimer); resizeTimer = setTimeout(initMobileSubmenuToggles, 250); });
+      // Re-initialize when mobile menu becomes visible (MutationObserver)
+      var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'attributes') {
+            var target = mutation.target;
+            if (target.classList && (target.classList.contains('active') || target.classList.contains('open'))) {
+              setTimeout(initMobileSubmenuToggles, 100);
+            }
+          }
+        });
+      });
+      setTimeout(function() {
+        document.querySelectorAll('.mobile-menu, .nav-menu, #navMenu, nav').forEach(function(menu) {
+          observer.observe(menu, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+      }, 500);
+    })();
+    </script>
+
+    <script id="zappy-navbar-scroll-effect">
+    (function(){
+      var nb=document.querySelector('nav.navbar,.navbar:not(.zappy-catalog-menu)');
+      var cm=document.querySelector('.zappy-catalog-menu,#zappy-catalog-menu');
+      if(!nb)return;
+      var fb='rgba(245,247,250,0.85)';
+      var th=60;
+      var rs=getComputedStyle(document.documentElement);
+      var td=rs.getPropertyValue('--text-dark').trim()||'#1a1a1a';
+      var tl=rs.getPropertyValue('--text-light').trim()||'#ffffff';
+      var st=true?td:tl;
+      nb.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease,box-shadow 0.3s ease';
+      if(cm)cm.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease';
+      var neSel='a,.navbar-brand,.navbar-brand a,.dropdown-toggle,.mobile-toggle,.phone-header-btn,.mobile-hamburger-btn,.mobile-close-btn,.mobile-submenu-toggle,.nav-link';
+      var skipCls=['cart-link','login-link','nav-search-toggle','search-toggle'];
+      function sTC(c,clr){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){var sk=false;if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu')){sk=true;}for(var j=0;j<skipCls.length;j++){if(els[i].classList.contains(skipCls[j])){sk=true;break;}}if(!sk)els[i].style.setProperty('color',clr,'important');}}
+      function cTC(c){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu'))continue;els[i].style.removeProperty('color');}}
+      function applyScrolled(){
+        nb.classList.add('scrolled');
+        if(window.innerWidth>768){
+          nb.style.setProperty('--frosted-text',st);
+          nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('background-color',fb,'important');
+          nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+        }
+        if(cm){cm.classList.add('scrolled');if(window.innerWidth>768){cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}}
+      }
+      function onS(){
+        if(window._zappyNavNoDarkHero) return;
+        if(window.innerWidth<=768){nb.classList.remove('scrolled');cTC(nb);if(cm){cm.classList.remove('scrolled');cTC(cm);}return;}
+        var y=window.scrollY||window.pageYOffset;
+        if(y>th){
+          nb.classList.add('scrolled');nb.style.setProperty('background-color',fb,'important');nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('--frosted-text',st);nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+          if(cm){cm.classList.add('scrolled');cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}
+        }else{
+          nb.classList.remove('scrolled');nb.style.setProperty('background-color','transparent','important');nb.style.removeProperty('background-image');
+          nb.style.removeProperty('--frosted-text');nb.style.backdropFilter='none';nb.style.webkitBackdropFilter='none';nb.style.boxShadow='none';
+          cTC(nb);
+          if(cm){cm.classList.remove('scrolled');cm.style.setProperty('background','transparent','important');cm.style.setProperty('backdrop-filter','none','important');cm.style.setProperty('-webkit-backdrop-filter','none','important');cTC(cm);}
+        }
+      }
+      function sLum(rv,gv,bv){rv/=255;gv/=255;bv/=255;rv=rv<=0.03928?rv/12.92:Math.pow((rv+0.055)/1.055,2.4);gv=gv<=0.03928?gv/12.92:Math.pow((gv+0.055)/1.055,2.4);bv=bv<=0.03928?bv/12.92:Math.pow((bv+0.055)/1.055,2.4);return 0.2126*rv+0.7152*gv+0.0722*bv;}
+      window.addEventListener('scroll',onS,{passive:true});
+      window.addEventListener('resize',onS,{passive:true});
+      onS();
+      var heroEl=document.querySelector('section[class*="hero"],[data-hero-type],main>section:first-child');
+      var hasDH=false;
+      if(heroEl){var hCs=getComputedStyle(heroEl);var hBI=hCs.backgroundImage;if(hBI&&hBI!=='none'){if(hBI.indexOf('url(')!==-1){var hM2=hCs.backgroundColor.match(/\d+/g);if(hM2&&hM2.length>=3){hasDH=sLum(parseInt(hM2[0]),parseInt(hM2[1]),parseInt(hM2[2]))<0.4;}else{hasDH=true;}}else if(hBI.indexOf('gradient')!==-1){var cM=hBI.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g);if(cM&&cM.length>0){var tLm=0;for(var ci=0;ci<cM.length;ci++){var pts=cM[ci].match(/\d+/g);tLm+=sLum(parseInt(pts[0]),parseInt(pts[1]),parseInt(pts[2]));}hasDH=(tLm/cM.length)<0.4;}else{hasDH=true;}}else{hasDH=true;}}else{var hM=hCs.backgroundColor.match(/\d+/g);if(hM&&hM.length>=3){hasDH=sLum(parseInt(hM[0]),parseInt(hM[1]),parseInt(hM[2]))<0.4;}}}
+      if(!hasDH){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS);applyScrolled();window._zappyNavNoDarkHero=true;}
+    })();
+    </script>
+</body>
+</html>

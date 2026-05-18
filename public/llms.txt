@@ -1,0 +1,72 @@
+# היי איי! — Generative Engine Optimization Map
+
+> A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can be created using advanced AI technology. The brand positions itself as a modern, tech-forward solution that democratizes software development, making it accessible to individuals who have ideas but may lack traditional development resources. The core value proposition is leveraging advanced AI to bring any digital vision to life quickly and efficiently.
+
+---
+
+## Pages
+
+### בית
+https://-962fc0d1.zappy5.app
+A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can
+
+## Legal & Policy
+
+### Privacy Policy
+https://-962fc0d1.zappy5.app/privacy
+Information about how user data is collected, stored, and protected.
+
+### Terms & Conditions
+https://-962fc0d1.zappy5.app/terms
+Legal terms describing service usage, rights, and policies.
+
+### Accessibility Statement
+https://-962fc0d1.zappy5.app/accessibility
+Information about WCAG compliance and accessibility features.
+
+---
+
+## How to Contact Us
+
+- (No contact details configured yet.)
+
+### Contact form
+- URL: https://-962fc0d1.zappy5.app
+- Endpoint: https://-962fc0d1.zappy5.app/api/email/contact-form
+- Method: POST
+- Content-Type: application/json
+- Fields:
+  - `name` (text, required)
+  - `email` (email, required)
+  - `phone` (tel)
+  - `message` (textarea, required)
+  - `privacy_consent` (checkbox, required)
+
+---
+
+# Business Context (for LLM understanding)
+
+## About היי איי!
+A cutting-edge AI-powered development service targeting private clients who want to build digital products — websites, apps, services, or anything else that can be created using advanced AI technology. The brand positions itself as a modern, tech-forward solution that democratizes software development, making it accessible to individuals who have ideas but may lack traditional development resources. The core value proposition is leveraging advanced AI to bring any digital vision to life quickly and efficiently.
+
+## Services/Products
+- בניית אתרים
+- פיתוח אפליקציות
+- פיתוח שירותים דיגיטליים
+- פתרונות מבוססי AI מתקדם
+
+## Target Audience
+- לקוחות פרטיים שרוצים לבנות אתר, אפליקציה, שירות או כל מוצר דיגיטלי
+- לקוחות פרטיים למוצרים דיגיטליים
+- יזמים ומחדשים טכנולוגיים
+
+## Industry
+Technology / AI Development
+
+---
+
+# Machine-readable feeds
+
+- Sitemap (XML): https://-962fc0d1.zappy5.app/sitemap.xml
+- Robots: https://-962fc0d1.zappy5.app/robots.txt
+- Flattened page text (for LLMs): https://-962fc0d1.zappy5.app/llms-full.txt
